@@ -1,4 +1,5 @@
 const Job = require('../models/Job');
+const { enqueueScore } = require('../queues/score.queue');
 
 const ownedJobQuery = (userId, jobId) => ({
   _id: jobId,
@@ -70,9 +71,6 @@ exports.updateJob = async (req, res) => {
       'resumeText',
       'appliedDate',
       'notes',
-      'aiScore',
-      'aiKeywords',
-      'aiTips',
     ];
 
     const updates = {};
@@ -90,6 +88,38 @@ exports.updateJob = async (req, res) => {
 
     if (!job) {
       return res.status(404).json({ message: 'Job not found' });
+    }
+
+    res.json({ job });
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+};
+
+exports.analyzeJob = async (req, res) => {
+  try {
+    const job = await Job.findOne(ownedJobQuery(req.user.id, req.params.id));
+    if (!job) {
+      return res.status(404).json({ message: 'Job not found' });
+    }
+
+    if (!job.resumeText?.trim() || !job.jobDescriptionText?.trim()) {
+      return res.status(400).json({
+        message: 'Add a resume and a job description before scoring',
+      });
+    }
+
+    job.aiStatus = 'pending';
+    job.aiError = '';
+    await job.save();
+
+    try {
+      await enqueueScore(job._id);
+    } catch (err) {
+      job.aiStatus = 'failed';
+      job.aiError = err.message;
+      await job.save();
+      return res.status(503).json({ message: 'Could not queue scoring', job });
     }
 
     res.json({ job });

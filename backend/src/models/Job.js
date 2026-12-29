@@ -18,8 +18,16 @@ const jobSchema = new mongoose.Schema(
     resumeText: String,
     appliedDate: { type: Date, default: Date.now },
     notes: String,
+    aiStatus: {
+      type: String,
+      enum: ['idle', 'pending', 'completed', 'failed'],
+      default: 'idle',
+    },
+    aiError: { type: String, default: '' },
+    aiProvider: { type: String, default: '' },
     aiScore: { type: Number, default: null },
     aiKeywords: [String],
+    aiMissing: [String],
     aiTips: [String],
   },
   { timestamps: true }

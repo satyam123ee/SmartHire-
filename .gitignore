@@ -141,4 +141,9 @@ dist
 # SvelteKit build / generate output
 .svelte-kit
 
-# End of https://www.toptal.com/developers/gitignore/api/node
+# End of  https://www.toptal.com/developers/gitignore/api/node
+
+__pycache__/
+*.py[cod]
+.venv/
+venv/
