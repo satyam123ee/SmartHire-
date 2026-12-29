@@ -9,7 +9,10 @@ const callAi = async (resumeText, jobDescriptionText) => {
   try {
     const res = await fetch(`${aiBase()}/score`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-AI-Service-Secret': process.env.AI_SERVICE_SECRET || '',
+      },
       body: JSON.stringify({ resumeText, jobDescriptionText }),
       signal: controller.signal,
     });

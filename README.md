@@ -39,9 +39,18 @@ Optional Redis queue: set `REDIS_URL=redis://127.0.0.1:6379` in `backend/.env`. 
 ## Docker
 
 ```bash
+cp .env.example .env
+# Replace the placeholder passwords and secrets in .env with strong random values.
 docker compose up --build
 ```
 
 Then run the frontend with `npm run dev` inside `frontend`. The API is on port 5000.
 
-`JWT_SECRET` and `GEMINI_API_KEY` can be passed in the shell environment before `docker compose up`.
+``MONGO_ROOT_USERNAME`, `MONGO_ROOT_PASSWORD`, `REDIS_PASSWORD`, `JWT_SECRET`,
+`AI_SERVICE_SECRET`, and optionally `GEMINI_API_KEY` must be set in the shell or
+in a `.env` file before `docker compose up`. MongoDB, Redis, and the AI service
+are kept on the private Docker network and are not published to host ports.
+
+Set `CORS_ORIGINS` to the deployed frontend origin(s). In production, terminate
+HTTPS at an ingress or reverse proxy and expose only that proxy to the public
+internet. API containers run as non-root users.

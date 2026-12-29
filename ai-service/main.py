@@ -3,8 +3,9 @@ import os
 import re
 import urllib.error
 import urllib.request
+import secrets
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
 
@@ -40,8 +41,8 @@ STOP = {
 
 
 class ScoreRequest(BaseModel):
-    resumeText: str = Field(min_length=1)
-    jobDescriptionText: str = Field(min_length=1)
+    resumeText: str = Field(min_length=1, max_length=12000)
+    jobDescriptionText: str = Field(min_length=1, max_length=12000)
 
 
 def tokens(text: str) -> list[str]:
@@ -158,7 +159,12 @@ def health():
 
 
 @app.post("/score")
-def score(body: ScoreRequest):
+def score(body: ScoreRequest, x_ai_service_secret: str | None = Header(default=None)):
+    configured_secret = os.getenv("AI_SERVICE_SECRET")
+    if not configured_secret:
+        raise HTTPException(status_code=503, detail="AI service secret is not configured")
+    if not x_ai_service_secret or not secrets.compare_digest(x_ai_service_secret, configured_secret):
+        raise HTTPException(status_code=401, detail="Unauthorized")
     if os.getenv("GEMINI_API_KEY"):
         return gemini_score(body.resumeText, body.jobDescriptionText)
     return local_score(body.resumeText, body.jobDescriptionText)

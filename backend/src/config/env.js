@@ -1,6 +1,6 @@
 require('dotenv').config();
 
-const required = ['MONGO_URI', 'JWT_SECRET'];
+const required = ['MONGO_URI', 'JWT_SECRET', 'AI_SERVICE_SECRET'];
 
 const missing = required.filter((key) => !process.env[key]);
 
@@ -13,4 +13,5 @@ module.exports = {
   port: process.env.PORT || 5000,
   mongoUri: process.env.MONGO_URI,
   jwtSecret: process.env.JWT_SECRET,
+  aiServiceSecret: process.env.AI_SERVICE_SECRET,
 };
